@@ -1,0 +1,260 @@
+/* ── CSS Custom Properties (design tokens) ──────────────────────────────────
+   Define reusable color variables so every component references one place.
+   Changing a variable here updates every element that uses it.           */
+:root {
+    --bg-page:      #ffffff;    /* main page background — white */
+    --bg-card:      #f8f9fa;    /* card/panel surface — light grey */
+    --bg-card-alt:  #e9ecef;    /* alternate card interior (inputs, headers) */
+    --border-color: #dee2e6;    /* subtle border between elements */
+    --text-primary: #212529;    /* primary readable text — near-black */
+    --text-secondary: #6c757d;  /* de-emphasised secondary text — medium grey */
+    --accent-info:  #0d6efd;    /* brand accent used on icons and highlights */
+}
+
+/* ── Base reset ─────────────────────────────────────────────────────────────
+   Apply the page background and default font to the entire document.
+   height:100% lets flex layouts fill the viewport correctly.             */
+html, body {
+    height: 100%;                                    /* fill full viewport height */
+    background-color: var(--bg-page);               /* white page background */
+    color: var(--text-primary);                     /* default dark text */
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; /* system font stack */
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────────────────
+   Top navigation bar styling.
+   A light grey background with a bottom border separates it from content.  */
+.app-navbar {
+    background-color: var(--bg-card);               /* light grey navbar background */
+    border-bottom: 1px solid var(--border-color);   /* bottom divider line */
+    min-height: 56px;                               /* consistent navbar height */
+}
+
+/* Brand link inside the navbar — inherits primary text color */
+.app-navbar .navbar-brand {
+    color: var(--text-primary);     /* dark brand text */
+    font-size: 1.1rem;              /* slightly larger than body text */
+    letter-spacing: 0.3px;         /* slight letter spacing for readability */
+}
+
+/* ── Hero Banner ────────────────────────────────────────────────────────────
+   The top banner section on the Index page that shows the app title.
+   Uses a soft blue-grey gradient to stand out from the white background.   */
+.hero-banner {
+    background: linear-gradient(135deg, #e8f0fe 0%, #dbeafe 100%); /* soft blue gradient */
+    border: 1px solid var(--border-color);                          /* subtle outline */
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────────
+   Shared style for all content cards (input card, response card).
+   Light grey background with rounded corners gives a lifted appearance.    */
+.app-card {
+    background-color: var(--bg-card);               /* light card background */
+    border: 1px solid var(--border-color);          /* card outline */
+    border-radius: 12px !important;                 /* rounded corners */
+}
+
+/* Card header bar — slightly darker than the card body to create hierarchy */
+.app-card .card-header {
+    background-color: var(--bg-card-alt);           /* darker header strip */
+    border-bottom: 1px solid var(--border-color);   /* separator below header */
+    border-radius: 12px 12px 0 0 !important;        /* round only top corners */
+}
+
+/* ── Textarea ───────────────────────────────────────────────────────────────
+   The question input area styling.
+   Uses the alternate card background to distinguish it from the card surface. */
+.app-textarea {
+    background-color: var(--bg-card-alt);           /* input background */
+    border: 1px solid var(--border-color);          /* input border */
+    border-radius: 8px;                             /* softly rounded corners */
+    color: var(--text-primary);                     /* input text colour */
+    font-size: 0.95rem;                             /* comfortable reading size */
+    resize: vertical;                              /* allow only vertical resize */
+    transition: border-color 0.2s;                 /* smooth border on focus */
+}
+
+/* Focus state: highlight border with accent blue and add a glow ring */
+.app-textarea:focus {
+    background-color: var(--bg-card-alt);                       /* keep same background */
+    border-color: var(--accent-info);                           /* blue border on focus */
+    color: var(--text-primary);                                 /* keep text dark */
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);            /* subtle blue glow */
+}
+
+/* Placeholder text — uses secondary grey so it doesn't compete with real input */
+.app-textarea::placeholder {
+    color: var(--text-secondary);   /* grey placeholder hint text */
+}
+
+/* ── Progress Bar ───────────────────────────────────────────────────────────
+   The progress indicator shown while Azure OpenAI streams a response.
+   The track is a thin rounded strip; the fill animates via JavaScript.     */
+.app-progress {
+    height: 8px;                            /* thin progress track */
+    background-color: var(--bg-card-alt);   /* track background colour */
+    border-radius: 4px;                     /* rounded track ends */
+    overflow: hidden;                       /* clip fill bar to track bounds */
+}
+
+/* The animated fill bar inside the progress track */
+.app-progress .progress-bar {
+    transition: width 0.3s ease;    /* smooth width growth as tokens arrive */
+    border-radius: 4px;             /* round fill bar ends to match track */
+}
+
+/* ── Streaming Text ─────────────────────────────────────────────────────────
+   Shown as raw text during streaming before markdown is rendered.
+   Monospace font ensures code characters align correctly in raw output.    */
+.streaming-text {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; /* monospace for raw output */
+    font-size: 0.875rem;        /* slightly smaller than body for density */
+    color: var(--text-primary); /* dark text on white background */
+    white-space: pre-wrap;      /* preserve line breaks from the server */
+    word-break: break-word;     /* wrap long words to prevent overflow */
+    background: transparent;    /* inherit card background */
+    border: none;               /* remove default <pre> border */
+    line-height: 1.7;           /* generous line height for readability */
+    margin: 0;                  /* remove default <pre> margins */
+    padding: 0;                 /* remove default <pre> padding */
+}
+
+/* ── Rendered Markdown ──────────────────────────────────────────────────────
+   Shown after streaming completes; marked.js converts the raw text to HTML.
+   Each element type below overrides browser defaults for a clean light look. */
+.rendered-response {
+    color: var(--text-primary); /* dark text for rendered markdown */
+    font-size: 0.95rem;         /* standard body size */
+    line-height: 1.75;          /* spacious line height for long answers */
+}
+
+/* Heading levels — slightly larger/bolder than body text */
+.rendered-response h1,
+.rendered-response h2,
+.rendered-response h3,
+.rendered-response h4 {
+    color: var(--text-primary);     /* headings use same dark text */
+    margin-top: 1.25rem;            /* space above each heading */
+    margin-bottom: 0.5rem;          /* tighter space below heading */
+    font-weight: 600;               /* semi-bold headings */
+}
+
+/* Individual heading sizes — scale down from h1 to h3 */
+.rendered-response h1 { font-size: 1.4rem; }   /* largest heading */
+.rendered-response h2 { font-size: 1.2rem; }   /* section heading */
+.rendered-response h3 { font-size: 1.05rem; }  /* sub-section heading */
+
+/* Paragraphs — add breathing room below each block of text */
+.rendered-response p {
+    margin-bottom: 0.75rem;     /* space between paragraphs */
+}
+
+/* Inline code — light blue tint on grey background, monospace font */
+.rendered-response code {
+    background-color: var(--bg-card-alt);                          /* light grey background */
+    color: #0550ae;                                                 /* blue inline code text */
+    padding: 0.15em 0.4em;                                         /* small padding around code */
+    border-radius: 4px;                                            /* rounded corners */
+    font-size: 0.875em;                                            /* slightly smaller than context */
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; /* monospace font */
+}
+
+/* Code blocks — bordered box with light background for multi-line code */
+.rendered-response pre {
+    background-color: #f6f8fa;              /* very light grey code block background */
+    border: 1px solid var(--border-color);  /* outline around code block */
+    border-radius: 8px;                     /* rounded corners */
+    padding: 1rem 1.25rem;                  /* inner spacing around code */
+    overflow-x: auto;                       /* horizontal scroll for long lines */
+    margin: 0.75rem 0;                      /* vertical space around block */
+}
+
+/* Code inside a block — reset inline-code overrides so highlight.js controls colour */
+.rendered-response pre code {
+    background: transparent;    /* no background; block provides it */
+    color: inherit;             /* colour from highlight.js theme */
+    padding: 0;                 /* no extra padding inside block */
+    font-size: 0.875rem;        /* consistent monospace size */
+    line-height: 1.6;           /* readable line height in code */
+}
+
+/* Lists — indent and space items consistently */
+.rendered-response ul,
+.rendered-response ol {
+    padding-left: 1.5rem;       /* indent list items */
+    margin-bottom: 0.75rem;     /* space after list */
+}
+
+/* Individual list items */
+.rendered-response li {
+    margin-bottom: 0.3rem;      /* small gap between list items */
+}
+
+/* Blockquotes — left accent bar, indented, secondary text colour */
+.rendered-response blockquote {
+    border-left: 3px solid var(--accent-info);  /* blue left accent bar */
+    margin: 0.75rem 0;                          /* vertical spacing */
+    padding: 0.25rem 0 0.25rem 1rem;            /* indent text from the bar */
+    color: var(--text-secondary);               /* grey text for quotes */
+}
+
+/* Tables — full width, collapse borders for clean grid appearance */
+.rendered-response table {
+    width: 100%;                        /* span full container width */
+    border-collapse: collapse;          /* merge adjacent cell borders */
+    margin: 0.75rem 0;                  /* vertical space around table */
+    font-size: 0.9rem;                  /* slightly smaller text in tables */
+}
+
+/* Table cells — bordered with consistent padding */
+.rendered-response th,
+.rendered-response td {
+    border: 1px solid var(--border-color);  /* cell borders */
+    padding: 0.4rem 0.75rem;               /* cell inner padding */
+    text-align: left;                      /* left-align cell content */
+}
+
+/* Table header cells — grey background to distinguish from data rows */
+.rendered-response th {
+    background-color: var(--bg-card-alt);   /* slightly darker header row */
+    color: var(--text-primary);             /* dark text in header */
+    font-weight: 600;                       /* bold column headings */
+}
+
+/* Bold text — ensure it uses the darkest text colour for contrast */
+.rendered-response strong {
+    color: #212529;         /* maximum contrast bold text */
+    font-weight: 600;       /* semi-bold matches heading weight */
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────────
+   Override Bootstrap's default .btn-info with the brand blue accent colour. */
+.btn-info {
+    background-color: var(--accent-info);   /* blue button background */
+    border-color: var(--accent-info);       /* blue button border */
+    color: #fff;                            /* white label text */
+}
+
+/* Hover state — slightly lighter blue for visual feedback */
+.btn-info:hover {
+    background-color: #0b5ed7;  /* darker blue on hover */
+    border-color: #0b5ed7;      /* match border to background */
+    color: #fff;                /* keep white text */
+}
+
+/* Disabled state — same colour but reduced opacity to signal unavailability */
+.btn-info:disabled {
+    background-color: var(--accent-info);   /* same blue, but faded */
+    border-color: var(--accent-info);
+    opacity: 0.5;                           /* 50% opacity for disabled look */
+}
+
+/* ── Alert ──────────────────────────────────────────────────────────────────
+   Error alert shown when the streaming request fails.
+   Red tint background with red text to clearly signal an error state.      */
+.alert-danger {
+    background-color: rgba(220, 53, 69, 0.08);  /* very light red tint */
+    border-color: rgba(220, 53, 69, 0.3);       /* soft red border */
+    color: #b02a37;                             /* dark red readable text */
+    border-radius: 8px;                         /* rounded corners match cards */
+}

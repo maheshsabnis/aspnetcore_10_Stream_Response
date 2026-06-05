@@ -1,0 +1,141 @@
+@{
+    /* Set the browser tab title shown in _Layout.cshtml's <title> tag */
+    ViewData["Title"] = "Technical Q&A";
+}
+
+@* Centre the content column within a Bootstrap row *@
+<div class="row justify-content-center">
+
+    @* Responsive column: 9/12 on xl screens, 11/12 on lg, full width on smaller *@
+    <div class="col-xl-9 col-lg-11">
+
+        @* ── Hero Banner ──────────────────────────────────────────────────────
+             Introductory panel at the top of the page.
+             Shows the app icon, title, and a brief description of what the app does. *@
+        <div class="hero-banner rounded-4 p-4 mb-4 d-flex align-items-center gap-3">
+            <div>
+                @* Main page heading styled to h4 size to keep visual hierarchy subtle *@
+                <h1 class="h4 fw-bold mb-1">Technical Expert Assistant</h1>
+                @* Short subtitle explaining the scope of questions the app handles *@
+                <p class="mb-0 text-secondary small">
+                    Ask anything about software architecture, programming, cloud, databases, DevOps, APIs, and more.
+                </p>
+            </div>
+        </div>
+
+        @* ── Input Card ──────────────────────────────────────────────────────
+             The main question entry area.
+             Contains the textarea, character counter, Clear, and Ask buttons. *@
+        <div class="card app-card mb-4">
+            <div class="card-body p-4">
+
+                @* Label linked to the textarea by the matching 'for'/'id' attribute values *@
+                <label for="questionInput" class="form-label fw-semibold mb-2">
+                    <i class="bi bi-patch-question-fill text-info me-1"></i> Your Technical Question
+                </label>
+
+                @* Multi-line textarea where the user types their question.
+                   id="questionInput" is referenced by chat.js to read the entered value. *@
+                <textarea id="questionInput"
+                          class="form-control app-textarea"
+                          rows="4"
+                          placeholder="e.g. How does async/await work in C#? What is the difference between REST and gRPC? Explain CQRS pattern..."></textarea>
+
+                @* Footer row of the input card: character count on the left, action buttons on the right *@
+                <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+
+                    @* Live character counter — updated by chat.js on every keystroke via the 'input' event *@
+                    <span id="charCount" class="text-secondary small">0 characters</span>
+
+                    <div class="d-flex gap-2">
+                        @* Clear button: calls clearAll() in chat.js to reset textarea and all UI state *@
+                        <button id="clearBtn" class="btn btn-outline-secondary btn-sm px-3" onclick="clearAll()">
+                            <i class="bi bi-x-circle me-1"></i>Clear
+                        </button>
+
+                        @* Ask button: calls askQuestion() in chat.js to POST the question and open the SSE stream *@
+                        <button id="askBtn" class="btn btn-info btn-sm px-4 fw-semibold" onclick="askQuestion()">
+                            <i class="bi bi-send-fill me-1"></i>Ask
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* ── Progress Section ────────────────────────────────────────────────
+             Hidden by default (d-none). chat.js removes d-none when streaming begins.
+             Shows a spinner, a status label, a live token counter, and the progress bar. *@
+        <div id="progressSection" class="mb-4 d-none">
+
+            @* Top row: animated spinner + status text on the left, token count on the right *@
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary small">
+                    @* Bootstrap grow spinner — visible while the SSE stream is open *@
+                    <span class="spinner-grow spinner-grow-sm text-info me-1" role="status"></span>
+                    @* Status label updated by chat.js (e.g. "Connecting...", "Receiving response...") *@
+                    <span id="progressLabel">Connecting to Azure OpenAI...</span>
+                </span>
+                @* Token counter — incremented by chat.js each time a token arrives from the server *@
+                <span id="tokenCount" class="text-secondary small">0 tokens</span>
+            </div>
+
+            @* Bootstrap progress bar container (the track).
+               The inner div's width is animated by chat.js using an asymptotic easing formula. *@
+            <div class="progress app-progress" role="progressbar">
+                @* Fill bar: starts at 0%, advances toward 90% while streaming,
+                   then jumps to 100% when the server sends the {"done":true} sentinel. *@
+                <div id="progressBar"
+                     class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                     style="width: 0%">
+                </div>
+            </div>
+        </div>
+
+        @* ── Response Card ───────────────────────────────────────────────────
+             Hidden by default (d-none). chat.js reveals it when the first token arrives.
+             During streaming: shows raw monospace text.
+             After streaming: switches to rendered HTML (markdown parsed by marked.js). *@
+        <div id="responseCard" class="card app-card d-none">
+
+            @* Card header: "AI Response" label on the left, clipboard copy button on the right *@
+            <div class="card-header d-flex align-items-center justify-content-between py-2 px-4">
+                <span class="fw-semibold text-info small">
+                    <i class="bi bi-robot me-1"></i> AI Response
+                </span>
+                @* Copy button — calls copyResponse() in chat.js to write fullResponseText to clipboard *@
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="copyResponse()" title="Copy response">
+                    <i class="bi bi-clipboard"></i>
+                </button>
+            </div>
+
+            <div class="card-body p-4">
+                @* Raw <pre> element visible DURING streaming.
+                   chat.js appends each incoming token to this element's textContent.
+                   Hidden by chat.js and replaced by renderedResponse once streaming completes. *@
+                <pre id="streamingText" class="streaming-text mb-0"></pre>
+
+                @* Rendered markdown div — visible AFTER streaming completes.
+                   chat.js parses the accumulated text with marked.js and sets innerHTML here.
+                   highlight.js then applies syntax highlighting to any <code> blocks inside. *@
+                <div id="renderedResponse" class="rendered-response d-none"></div>
+            </div>
+        </div>
+
+        @* ── Error Alert ──────────────────────────────────────────────────────
+             Hidden by default (d-none). chat.js shows it if the fetch or stream throws an error.
+             Displays the error message received from the server or a generic fallback. *@
+        <div id="errorAlert" class="alert alert-danger d-none mt-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @* Error message text is injected here by chat.js's showError() function *@
+            <span id="errorMessage"></span>
+        </div>
+
+    </div>
+</div>
+
+@* ── Scripts Section ──────────────────────────────────────────────────────────
+   Renders inside the @RenderSection("Scripts") placeholder in _Layout.cshtml.
+   asp-append-version appends a cache-busting hash so browsers always load the latest JS. *@
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}
